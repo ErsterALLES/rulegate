@@ -36,7 +36,8 @@ It ships ready-made **Claude Code hooks**:
   and at least 3 hits per answer. An agent cannot swap in an easier quiz.
 - ✅ Before the receipt, the hook lets through only single, simple read commands (`cat`, `ls`,
   `grep` …) and the quiz itself. Chaining (`&&`, `;`, `|`), redirection, substitution and
-  here-docs are blocked, and so are MCP tools that do not look read-only.
+  here-docs are blocked, and so are MCP tools that do not look read-only. Inside plain quotes the
+  same characters are allowed, so answers can say things like `"n (sample size) > 30; else stop"`.
 - ✅ Answers are 12–120 words. Keyword dumps are rejected, and the grading keywords are never shown.
 - ⚠️ It cannot prove *understanding*. An agent that greps a section and paraphrases it passes, but
   then it has read that section. Three random sections make skimming expensive; they do not make
