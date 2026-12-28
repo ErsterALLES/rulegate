@@ -70,6 +70,16 @@ def main():
     for c in ["ls && rm -rf x", "echo x > f", "cat a; curl x", "awk 'BEGIN{system(1)}'",
               "find . -delete", "rulegate status -v", "cat <<EOF > x", "ls $(rm x)", "touch x"]:
         assert hook(env, "Bash", c) == 2, c
+    # answers may contain punctuation inside quotes; anything the shell would act on stays blocked
+    for c in ['rulegate answer abcd1234 --a1 "sample size (n) of at least 30; drawdown < 50 % & no 100 %"',
+              "rulegate answer abcd1234 --a1 'costs $5 (or `more`); then stop' --a2 \"it's > 3 | fine #1\""]:
+        assert hook(env, "Bash", c) == 0, c
+    for c in ['rulegate answer abcd1234 --a1 "x"; rm y', 'rulegate answer abcd1234 --a1 "$(rm y)"',
+              'rulegate answer abcd1234 --a1 "`rm y`"', 'rulegate answer abcd1234 --a1 "x" > f',
+              'rulegate answer abcd1234 --a1 "x\\"; rm y; echo \\""', "rulegate answer abcd1234 --a1 \\'; rm y; '",
+              "rulegate quiz # '\nrm y #'", 'rulegate quiz # "\nrm y #"', "rulegate answer abcd1234 --a1 'x\nrm y",
+              'rulegate answer abcd1234 --a1 "x"\nrm y', 'cat "a;b"; rm y', '"rulegate quiz"; rm y']:
+        assert hook(env, "Bash", c) == 2, c
     assert hook(env, "mcp__desktop__write_file") == 2
     assert hook(env, "mcp__desktop__start_process") == 2
     assert hook(env, "mcp__desktop__read_file") == 0

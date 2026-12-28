@@ -27,7 +27,7 @@ Standard library only, Python 3.8+. MIT licence.
 import argparse, hashlib, hmac, json, math, os, random, re, secrets, sys, time, unicodedata
 from pathlib import Path
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 CONFIG_FILE = Path(os.path.expanduser("~/.rulegate/config.json"))   # the ONLY config source (no env, no cwd)
 DEFAULTS = {
     "rules": [],                       # list of rule files (markdown)
@@ -341,9 +341,13 @@ def cmd_status(cfg, a):
 def bash_is_read_only(cmd):
     """Allow only single, simple read commands or rulegate quiz/answer/check - no chaining, redirection,
     substitution or here-docs. Anything else waits for the receipt."""
-    if re.search(r"[;&|<>`$\n\\]|\(|\)", cmd):
-        return False
     c = cmd.strip()
+    # Answers are prose: ( ) ; < & are harmless inside quotes the shell takes literally. Blank those
+    # quotes out, then reject whatever the shell would still act on. A leftover quote is unbalanced
+    # or holds an expansion; an unquoted # would turn the quotes after it into comment text.
+    bare = re.sub(r"""'[^'\n]*'|"[^"$`\\\n]*\"""", "Q", c)
+    if re.search(r"""[;&|<>`$\n\\()'"#]""", bare):
+        return False
     if ".rulegate" in c:                                        # never read rulegate's own state/key before the receipt
         return False
     if re.fullmatch(r"((\S*/)?python3?\s+)?(\S*/)?rulegate(\.py)?\s+(quiz|answer|check)(\s+.*)?", c):
